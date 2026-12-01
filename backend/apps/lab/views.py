@@ -103,14 +103,16 @@ class LabOrderViewSet(viewsets.ReadOnlyModelViewSet):
         if items_to_bill.count() != len(item_ids):
             raise ValidationError("One or more selected tests do not belong to this order.")
 
-        invalid_items = items_to_bill.filter(
-            status__in=[
-                LabOrderItem.Status.PAID,
-                LabOrderItem.Status.IN_PROGRESS,
-                LabOrderItem.Status.COMPLETED,
-                LabOrderItem.Status.CANCELLED,
-            ]
-        )
+        # invalid_items = items_to_bill.filter(
+        #     status__in=[
+        #         LabOrderItem.Status.PAID,
+        #         LabOrderItem.Status.IN_PROGRESS,
+        #         LabOrderItem.Status.COMPLETED,
+        #         LabOrderItem.Status.CANCELLED,
+        #     ]
+        # )
+        invalid_items = items_to_bill.exclude(status=LabOrderItem.Status.SELECTED)
+        
         if invalid_items.exists():
             names = ", ".join(invalid_items.values_list("test_name", flat=True))
             raise ValidationError(f"The following tests cannot be billed ({names}).")
